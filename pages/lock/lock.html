@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome Lock — Browser Protected</title>
+  <link rel="stylesheet" href="../shared/styles.css">
+  <link rel="stylesheet" href="lock.css">
+</head>
+<body>
+  <div class="lock-wrapper">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="lock-card glass-panel" id="lockCard">
+      <!-- Brand & Icon -->
+      <div class="lock-header">
+        <div class="icon-bubble" id="iconBubble">
+          <svg class="padlock-svg" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2">
+            <path id="shackle" d="M7 11V7a5 5 0 0 1 10 0v4" stroke="url(#accentGrad)" stroke-linecap="round" />
+            <rect x="4" y="11" width="16" height="11" rx="3" fill="#1e293b" stroke="url(#accentGrad)" />
+            <circle cx="12" cy="16" r="1.5" fill="#38bdf8" />
+            <path d="M12 17.5v2" stroke="#38bdf8" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="lock-title" id="mainTitle">Browser Locked</h1>
+        <p class="lock-subtitle" id="lockSubtitle">Enter your password to resume browsing</p>
+        <p id="customNote" style="display:none;margin-top:8px;padding:6px 12px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.28);font-size:12px;color:#7dd3fc;"></p>
+      </div>
+
+      <!-- VIEW 1: Standard Password Unlock -->
+      <div class="view-panel active" id="viewPassword">
+        <form id="unlockForm" autocomplete="off">
+          <div class="input-group">
+            <label class="input-label" for="passwordInput">Unlock Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="passwordInput" class="text-input" placeholder="••••••••" autofocus required />
+              <button type="button" class="input-action-btn" id="togglePasswordBtn" title="Show/Hide Password" aria-label="Toggle password visibility">
+                <svg id="eyeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="alert-box error" id="errorMessage" style="display: none;"></div>
+
+          <button type="submit" class="btn-primary" id="unlockBtn">
+            <span>Unlock Browser</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="recovery-links" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <button type="button" class="btn-link" id="btnUseTotp" style="display:none;">Unlock with Authenticator</button>
+          <button type="button" class="btn-link" id="btnForgotPassword">Forgot password?</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1B: Google Authenticator Unlock -->
+      <div class="view-panel" id="viewTotp">
+        <form id="totpUnlockForm" autocomplete="off">
+          <div class="input-group">
+            <label class="input-label" for="totpCodeInput">6-Digit Authenticator Code</label>
+            <input type="text" id="totpCodeInput" class="text-input" inputmode="numeric" maxlength="6" placeholder="123456" required />
+          </div>
+          <div class="alert-box error" id="totpUnlockError" style="display: none;"></div>
+          <button type="submit" class="btn-primary" id="btnTotpUnlock">Verify &amp; Unlock</button>
+          <button type="button" class="btn-secondary" id="btnTotpBack" style="margin-top:8px;">Back to Password</button>
+        </form>
+      </div>
+
+      <!-- VIEW 2: Security Question Verification -->
+      <div class="view-panel" id="viewSecurityQuestion">
+        <div class="question-box">
+          <span class="question-tag">Security Question</span>
+          <p class="question-text" id="displayQuestionText">Loading security question...</p>
+        </div>
+
+        <form id="questionForm" autocomplete="off">
+          <div class="input-group">
+            <label class="input-label" for="answerInput">Your Answer</label>
+            <input type="text" id="answerInput" class="text-input" placeholder="Enter your secret answer" required />
+          </div>
+
+          <div class="alert-box error" id="questionError" style="display: none;"></div>
+
+          <button type="submit" class="btn-primary" id="verifyAnswerBtn">Verify Identity</button>
+          <button type="button" class="btn-secondary" id="btnBackToPassword">Back to Unlock</button>
+        </form>
+
+        <div id="recoveryKeySection" style="display:none;margin-top:14px;">
+          <div class="divider"><span>OR</span></div>
+          <form id="recoveryKeyUnlockForm" autocomplete="off">
+            <div class="input-group">
+              <label class="input-label" for="recoveryKeyInput">Offline Recovery Key</label>
+              <input type="text" id="recoveryKeyInput" class="text-input" placeholder="XXXX-XXXX-XXXX-XXXX" required />
+            </div>
+            <div class="alert-box error" id="recoveryKeyError" style="display: none;"></div>
+            <button type="submit" class="btn-primary">Verify Recovery Key</button>
+          </form>
+        </div>
+
+        <div class="countdown-section" id="autoResetSection" style="display: none;">
+          <div class="divider"><span>OR</span></div>
+          <p class="countdown-label">Auto-Reset Countdown</p>
+          <div class="countdown-badge" id="countdownTimer">--:--:--</div>
+          <p class="countdown-hint">System will unlock and reset when countdown reaches zero.</p>
+        </div>
+      </div>
+
+      <!-- VIEW 3: Set New Password (after recovery) -->
+      <div class="view-panel" id="viewResetPassword">
+        <div class="success-banner">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#34d399" stroke-width="2.5">
+            <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Identity verified! Set a new password below.</span>
+        </div>
+
+        <form id="resetPasswordForm" autocomplete="off">
+          <div class="input-group">
+            <label class="input-label" for="newPasswordInput">New Password</label>
+            <input type="password" id="newPasswordInput" class="text-input" placeholder="At least 4 characters" required minlength="4" />
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="confirmPasswordInput">Confirm New Password</label>
+            <input type="password" id="confirmPasswordInput" class="text-input" placeholder="Re-enter new password" required minlength="4" />
+          </div>
+
+          <div class="alert-box error" id="resetError" style="display: none;"></div>
+
+          <button type="submit" class="btn-primary" id="btnSaveNewPassword">Save & Unlock</button>
+        </form>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="lock-footer">
+        <span class="offline-pill">
+          <span class="dot"></span>
+          100% Local &amp; Private
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="lock.js"></script>
+</body>
+</html>

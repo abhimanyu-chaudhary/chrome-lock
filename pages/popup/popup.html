@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome Lock Dashboard</title>
+  <link rel="stylesheet" href="../shared/styles.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Top Brand Header -->
+    <header class="popup-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-linecap="round" />
+            <rect x="4" y="11" width="16" height="11" rx="3" fill="#1e293b" />
+            <circle cx="12" cy="16" r="1.5" fill="#38bdf8" />
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">Chrome Lock</span>
+          <span class="brand-ver">v1.0.0</span>
+        </div>
+      </div>
+      <div id="statusBadge" class="badge badge-success">
+        <span class="status-dot"></span>
+        <span>Ready</span>
+      </div>
+    </header>
+
+    <!-- STATE 1: First-time Master Password Setup -->
+    <section id="sectionSetup" class="content-section" style="display: none;">
+      <div class="setup-welcome">
+        <h2>Set Master Password</h2>
+        <p>Create a secure password to protect your browser tabs and sessions.</p>
+      </div>
+
+      <form id="setupForm" autocomplete="off">
+        <div class="input-group">
+          <label class="input-label" for="setupPass">Master Password</label>
+          <input type="password" id="setupPass" class="text-input" placeholder="At least 4 characters" required minlength="4" />
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="setupPassConfirm">Confirm Password</label>
+          <input type="password" id="setupPassConfirm" class="text-input" placeholder="Re-enter password" required minlength="4" />
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="setupQuestion">Recovery Question (Optional)</label>
+          <select id="setupQuestion" class="select-input">
+            <option value="What was your first pet's name?">What was your first pet's name?</option>
+            <option value="Who was your best friend in elementary school?">Who was your best friend in elementary school?</option>
+            <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+            <option value="What city were you born in?">What city were you born in?</option>
+            <option value="What was the name of your first school?">What was the name of your first school?</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="setupAnswer">Recovery Answer</label>
+          <input type="text" id="setupAnswer" class="text-input" placeholder="Secret answer for password recovery" />
+        </div>
+
+        <div class="alert-box error" id="setupError" style="display: none;"></div>
+
+        <button type="submit" class="btn-primary" id="btnCreateMaster">
+          <span>Activate Chrome Lock</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- STATE 2: Active Dashboard -->
+    <section id="sectionDashboard" class="content-section">
+      <!-- Quick Lock Action Card -->
+      <div class="quick-lock-card">
+        <button type="button" class="btn-lock-now" id="btnLockNow">
+          <div class="lock-now-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="3" fill="rgba(56, 189, 248, 0.2)" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="lock-now-text">
+            <strong>Lock Browser Now</strong>
+            <span class="shortcut-tag" id="shortcutHint">⌘ + Shift + L</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Settings Toggles -->
+      <div class="settings-group">
+        <div class="setting-item">
+          <div class="setting-text">
+            <div class="setting-title">Auto-Lock on Startup</div>
+            <div class="setting-desc">Lock immediately when Chrome opens</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleStartup">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <div class="setting-title">Auto-Lock When Idle</div>
+            <div class="setting-desc">Locks automatically after inactivity</div>
+          </div>
+          <select id="selectIdle" class="select-input select-compact">
+            <option value="0">Disabled</option>
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <div class="setting-title">Lock on Device Sleep / Lock</div>
+            <div class="setting-desc">Lock Chrome when your OS screen locks</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleOsLock">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <div class="setting-title">Full-Screen Lock Mode</div>
+            <div class="setting-desc">Maximize lock window across the screen</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleFullscreen">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <div class="setting-title">Auto-Reset Timer</div>
+            <div class="setting-desc">Emergency reset if locked out</div>
+          </div>
+          <select id="selectAutoReset" class="select-input select-compact">
+            <option value="0">Disabled</option>
+            <option value="1">1 day</option>
+            <option value="3">3 days</option>
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+          </select>
+        </div>
+
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+          <div class="setting-title">Custom Lock Note (Optional)</div>
+          <input type="text" id="inputCustomMessage" class="text-input" placeholder="e.g. Stepped away — back in 5 mins">
+        </div>
+
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+          <div class="setting-title">Keep Safe Domains Open (Optional)</div>
+          <input type="text" id="inputWhitelist" class="text-input" placeholder="e.g. open.spotify.com, docs.google.com">
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="dashboard-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-secondary" id="btnOpenChangePass">
+          Change Password
+        </button>
+
+        <button type="button" class="btn-secondary" id="btnOpenSecurityQ">
+          Security Question
+        </button>
+
+        <button type="button" class="btn-secondary" id="btnOpenTotp">
+          Google Auth (2FA)
+        </button>
+
+        <button type="button" class="btn-secondary" id="btnOpenRecoveryKey">
+          Recovery Key
+        </button>
+      </div>
+
+      <!-- Recent Failed Attempts Log -->
+      <div id="attemptLogSection" style="display:none;margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <strong style="font-size:12px;color:#fca5a5;">Recent Failed Unlock Attempts</strong>
+          <button type="button" id="btnClearLog" class="btn-link" style="font-size:11px;color:#cbd5e1;background:none;border:none;cursor:pointer;text-decoration:underline;">Clear</button>
+        </div>
+        <ul id="attemptLogList" style="list-style:none;padding:0;margin:0;font-size:11px;color:#e2e8f0;display:flex;flex-direction:column;gap:4px;"></ul>
+      </div>
+
+      <!-- Privacy Notice Footer -->
+      <div class="popup-footer">
+        <span class="privacy-badge">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#34d399" stroke-width="2.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          100% Local Storage • Zero External Calls
+        </span>
+      </div>
+    </section>
+
+    <!-- MODAL: Change Password -->
+    <div class="modal-overlay" id="modalChangePass" style="display: none;">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Change Password</h3>
+          <button type="button" class="modal-close-btn" data-close="modalChangePass">&times;</button>
+        </div>
+        <form id="changePassForm">
+          <div class="input-group">
+            <label class="input-label" for="currPass">Current Password</label>
+            <input type="password" id="currPass" class="text-input" required />
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="newPass">New Password</label>
+            <input type="password" id="newPass" class="text-input" required minlength="4" />
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="confirmNewPass">Confirm New Password</label>
+            <input type="password" id="confirmNewPass" class="text-input" required minlength="4" />
+          </div>
+
+          <div class="alert-box error" id="changePassError" style="display: none;"></div>
+
+          <button type="submit" class="btn-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: Security Question -->
+    <div class="modal-overlay" id="modalSecurityQ" style="display: none;">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Security Question</h3>
+          <button type="button" class="modal-close-btn" data-close="modalSecurityQ">&times;</button>
+        </div>
+        <form id="securityQForm">
+          <div class="input-group">
+            <label class="input-label" for="qAuthPass">Current Master Password</label>
+            <input type="password" id="qAuthPass" class="text-input" required />
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="qSelect">Choose Question</label>
+            <select id="qSelect" class="select-input">
+              <option value="What was your first pet's name?">What was your first pet's name?</option>
+              <option value="Who was your best friend in elementary school?">Who was your best friend in elementary school?</option>
+              <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+              <option value="What city were you born in?">What city were you born in?</option>
+              <option value="What was the name of your first school?">What was the name of your first school?</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="qAnswer">Secret Answer</label>
+            <input type="text" id="qAnswer" class="text-input" required />
+          </div>
+
+          <div class="alert-box error" id="securityQError" style="display: none;"></div>
+
+          <button type="submit" class="btn-primary">Save Question</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: Google Authenticator (TOTP) -->
+    <div class="modal-overlay" id="modalTotp" style="display: none;">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Google Authenticator</h3>
+          <button type="button" class="modal-close-btn" data-close="modalTotp">&times;</button>
+        </div>
+
+        <div id="totpLinkedBox" style="display:none;margin-bottom:12px;">
+          <p style="font-size:12px;color:#34d399;margin-bottom:10px;">✓ Google Authenticator is linked. You can unlock your browser with a 6-digit code.</p>
+          <form id="totpDisableForm">
+            <div class="input-group">
+              <label class="input-label" for="totpDisablePass">Master Password to Unlink</label>
+              <input type="password" id="totpDisablePass" class="text-input" required />
+            </div>
+            <button type="submit" class="btn-secondary" style="width:100%;">Unlink Google Authenticator</button>
+          </form>
+        </div>
+
+        <div id="totpSetupBox">
+          <form id="totpInitForm">
+            <div class="input-group">
+              <label class="input-label" for="totpAuthPass">Current Master Password</label>
+              <input type="password" id="totpAuthPass" class="text-input" required />
+            </div>
+            <button type="submit" class="btn-primary">Generate QR Code</button>
+          </form>
+
+          <div id="totpQrStep" style="display:none;margin-top:12px;text-align:center;">
+            <p style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Scan this QR code in Google Authenticator:</p>
+            <img id="totpQrImg" alt="Authenticator QR Code" style="width:168px;height:168px;border-radius:10px;background:#fff;padding:6px;margin:0 auto 8px;display:block;" />
+            <p style="font-size:11px;color:#94a3b8;word-break:break-all;margin-bottom:10px;">Manual Key: <code id="totpManualSecret"></code></p>
+            <form id="totpVerifyForm">
+              <div class="input-group">
+                <label class="input-label" for="totpVerifyCode">Enter 6-Digit Code</label>
+                <input type="text" id="totpVerifyCode" class="text-input" inputmode="numeric" maxlength="6" placeholder="123456" required />
+              </div>
+              <button type="submit" class="btn-primary">Verify &amp; Link</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="alert-box error" id="totpError" style="display: none;margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: Offline Recovery Key -->
+    <div class="modal-overlay" id="modalRecoveryKey" style="display: none;">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h3>Offline Recovery Key</h3>
+          <button type="button" class="modal-close-btn" data-close="modalRecoveryKey">&times;</button>
+        </div>
+        <form id="recoveryKeyForm">
+          <div class="input-group">
+            <label class="input-label" for="rkAuthPass">Current Master Password</label>
+            <input type="password" id="rkAuthPass" class="text-input" required />
+          </div>
+          <button type="submit" class="btn-primary">Generate New Recovery Key</button>
+        </form>
+        <div id="rkResultBox" style="display:none;margin-top:12px;">
+          <p style="font-size:11px;color:#fbbf24;margin-bottom:6px;">Save this key somewhere safe. It is shown only once:</p>
+          <div style="padding:10px;border-radius:8px;background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.35);font-family:monospace;font-size:14px;text-align:center;color:#38bdf8;margin-bottom:10px;" id="rkDisplay"></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btnCopyRk" class="btn-secondary" style="flex:1;">Copy</button>
+            <button type="button" id="btnDownloadRk" class="btn-secondary" style="flex:1;">Download .txt</button>
+          </div>
+        </div>
+        <div class="alert-box error" id="rkError" style="display: none;margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" style="display: none;"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
